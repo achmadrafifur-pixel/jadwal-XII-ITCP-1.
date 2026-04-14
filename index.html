@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jadwal Pelajaran XII ITCP-1</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome untuk Ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --secondary: #9333ea;
+            --accent: #06b6d4;
+            --bg-light: #f3f4f6;
+            --bg-dark: #0f172a;
+            --card-light: rgba(255, 255, 255, 0.85);
+            --card-dark: rgba(30, 41, 59, 0.7);
+            --text-light: #1f2937;
+            --text-dark: #f1f5f9;
+            --highlight-border: #fbbf24;
+            --active-glow: 0 0 20px rgba(79, 70, 229, 0.5);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            min-height: 100vh;
+            color: var(--text-light);
+            transition: background 0.3s ease, color 0.3s ease;
+            overflow-x: hidden;
+        }
+
+        body.dark-mode {
+            background: linear-gradient(135deg, #0f172a, #1e1b4b);
+            color: var(--text-dark);
+        }
+
+        /* Container Utama */
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+        }
+
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+            background: -webkit-linear-gradient(left, #fff, #a5b4fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        body.dark-mode h1 {
+            background: -webkit-linear-gradient(left, #a5b4fc, #c4b5fd);
+            -webkit-background-clip: text;
+        }
+
+        /* Dashboard Waktu */
+        .time-dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .clock-card {
+            background: var(--card-light);
+            padding: 20px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255,255,255,0.5);
+            transition: transform 0.2s;
+        }
+
+        body.dark-mode .clock-card {
+            background: var(--card-dark);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .clock-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .digital-clock {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            letter-spacing: 2px;
+            line-height: 1;
+        }
+        
+        body.dark-mode .digital-clock {
+            color: var(--accent);
+        }
+
+        .full-date {
+            font-size: 0.9rem;
+            color: #6b7280;
+            margin-top: 5px;
+            font-weight: 500;
+        }
+
+        body.dark-mode .full-date {
+            color: #94a3b8;
+        }
+
+        .countdown-container {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .countdown-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #6b7280;
+            margin-bottom: 5px;
+        }
+
+        .countdown-timer {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--secondary);
+        }
+
+        .next-subject-info {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-light);
+            margin-top: 4px;
+        }
+        
+        body.dark-mode .next-subject-info {
+            color: var(--text-dark);
+        }
+
+        /* Navigasi Hari */
+        .day-nav {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        
+        .day-nav::-webkit-scrollbar {
+            display: none;
+        }
+
+        .day-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 50px;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(4px);
+        }
+
+        .day-btn.active {
+            background: #fff;
+            color: var(--primary);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        body.dark-mode .day-btn.active {
+            background: #1e293b;
+            color: var(--accent);
+            border: 1px solid var(--accent);
+        }
+
+        /* List Jadwal */
+        .schedule-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            padding-bottom: 80px; /* Space for footer controls */
+        }
+
+        .subject-card {
+            background: var(--card-light);
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            border-left: 5px solid transparent;
+        }
+
+        body.dark-mode .subject-card {
+            background: var(--card-dark);
+        }
+
+        .subject-card.active {
+            transform: scale(1.02);
+            box-shadow: var(--active-glow);
+            border-left: 5px solid var(--highlight-border);
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        body.dark-mode .subject-card.active {
+            background: rgba(30, 41, 59, 0.9);
+        }
+
+        .time-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 80px;
+        }
+
+        .start-time {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        body.dark-mode .start-time {
+            color: var(--accent);
+        }
+
+        .end-time {
+            font-size: 0.8rem;
+            color: #9ca3af;
+        }
+
+        .icon-box {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            background: rgba(79, 70, 229, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+
+        body.dark-mode .icon-box {
+            background: rgba(6, 182, 212, 0.1);
+            color: var(--accent);
+        }
+
+        .info-box {
+            flex: 1;
+        }
+
+        .subject-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .teacher-name {
+            font-size: 0.9rem;
+            color: #6b7280;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        body.dark-mode .teacher-name {
+            color: #cbd5e1;
+        }
+
+        .status-badge {
+            font-size: 0.7rem;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-left: auto;
+        }
+
+        .status-active {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-break {
+            background: #fef9c3;
+            color: #854d0e;
+        }
+
+        .subject-card.break .icon-box {
+            background: rgba(245, 158, 11, 0.1);
+            color: #f59e0b;
+        }
+
+        /* Floating Controls */
+        .controls {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+            z-index: 100;
+        }
+
+        .fab {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: none;
+            background: #fff;
+            color: var(--primary);
+            font-size: 1.2rem;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        body.dark-mode .fab {
+            background: #1e293b;
+            color: var(--accent);
+        }
+
+        .fab:hover {
+            transform: scale(1.1);
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-in {
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        /* Modal Full Week */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: #fff;
+            width: 100%;
+            max-width: 600px;
+            max-height: 80vh;
+            border-radius: 20px;
+            overflow-y: auto;
+            padding: 30px;
+            position: relative;
+        }
+
+        body.dark-mode .modal-content {
+            background: #1e293b;
+            color: #fff;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #6b7280;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .time-dashboard {
+                grid-template-columns: 1fr;
+            }
+            .subject-card {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            .time-box {
+                flex-direction: row;
+                gap: 10px;
+                width: 100%;
+                border-bottom: 1px solid #eee;
+                padding-bottom: 10px;
+                margin-bottom: 5px;
+            }
+            .status-badge {
+                margin-left: 0;
+                align-self: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>XII ITCP-1 MA MUHAMMADIYAH 01 PACIRAN</h1>
+    </header>
+
+    <!-- Dashboard Waktu -->
+    <div class="time-dashboard">
+        <div class="clock-card">
+            <div class="digital-clock" id="clock">00:00:00</div>
+            <div class="full-date" id="fullDate">Memuat tanggal...</div>
+        </div>
+        <div class="clock-card countdown-container">
+            <div class="countdown-label">Menuju Pelajaran Berikutnya</div>
+            <div class="countdown-timer" id="countdown">--:--:--</div>
+            <div class="next-subject-info" id="nextSubjectInfo">Tidak ada jadwal hari ini</div>
+        </div>
+    </div>
+
+    <!-- Navigasi Hari -->
+    <nav class="day-nav" id="dayNav">
+        <!-- Buttons will be injected via JS -->
+    </nav>
+
+    <!-- Container Jadwal -->
+    <div class="schedule-list" id="scheduleContainer">
+        <!-- Schedule cards will be injected via JS -->
+    </div>
+</div>
+
+<!-- Floating Controls -->
+<div class="controls">
+    <button class="fab" id="toggleThemeBtn" title="Mode Gelap/Terang">
+        <i class="fas fa-moon"></i>
+    </button>
+    <button class="fab" id="showAllBtn" title="Lihat Jadwal Mingguan">
+        <i class="fas fa-calendar-week"></i>
+    </button>
+</div>
+
+<!-- Modal Full Schedule -->
+<div class="modal" id="fullScheduleModal">
+    <div class="modal-content">
+        <button class="close-modal" id="closeModal">&times;</button>
+        <h2 style="margin-bottom: 20px;">Jadwal Mingguan</h2>
+        <div id="fullScheduleList"></div>
+    </div>
+</div>
+
+<script>
+    // --- DATA JADWAL (JSON) ---
+    const scheduleData = {
+        "SABTU": [
+            { time: "07:00-07:40", subject: "Kimia", teacher: "Rifa'ul Ummah, S.Pd", icon: "fa-flask" },
+            { time: "07:40-08:20", subject: "Kimia", teacher: "Rifa'ul Ummah, S.Pd", icon: "fa-flask" },
+            { time: "08:20-09:00", subject: "Matematika", teacher: "Siswi Dwi Wahyuni, S.Si", icon: "fa-calculator" },
+            { time: "09:00-09:40", subject: "Matematika", teacher: "Siswi Dwi Wahyuni, S.Si", icon: "fa-calculator" },
+            { time: "09:40-10:00", subject: "ISTIRAHAT", teacher: "-", icon: "fa-mug-hot", isBreak: true },
+            { time: "10:00-10:40", subject: "Bahasa Indonesia", teacher: "Wahidul Qohar, S.Pd", icon: "fa-book-open" },
+            { time: "10:40-11:20", subject: "Bahasa Indonesia", teacher: "Wahidul Qohar, S.Pd", icon: "fa-book-open" },
+            { time: "11:20-12:00", subject: "Bahasa Inggris", teacher: "Wan Aini Nur Adidatin, S.Pd", icon: "fa-language" },
+            { time: "12:00-12:40", subject: "Bahasa Inggris", teacher: "Wan Aini Nur Adidatin, S.Pd", icon: "fa-language" }
+        ],
+        "AHAD": [
+            { time: "07:00-07:40", subject: "Tahfidz", teacher: "Roisul Umam Firnanda Alfahmi, S.Pd", icon: "fa-quran" },
+            { time: "07:40-08:20", subject: "Tahfidz", teacher: "Roisul Umam Firnanda Alfahmi, S.Pd", icon: "fa-quran" },
+            { time: "08:20-09:00", subject: "SBK", teacher: "Mukaromah, S.Pd.I", icon: "fa-palette" },
+            { time: "09:00-09:40", subject: "PKWU", teacher: "Nazihatul Adilah, S.Pd", icon: "fa-briefcase" },
+            { time: "09:40-10:00", subject: "ISTIRAHAT", teacher: "-", icon: "fa-mug-hot", isBreak: true },
+            { time: "10:00-10:40", subject: "Informatika", teacher: "Aqil Aziz, S.Pd.I", icon: "fa-laptop-code" },
+            { time: "10:40-11:20", subject: "Informatika", teacher: "Aqil Aziz, S.Pd.I", icon: "fa-laptop-code" },
+            { time: "11:20-12:00", subject: "Nahwu", teacher: "Lathifatun Najah, S.Pd", icon: "fa-pen-nib" },
+            { time: "12:00-12:40", subject: "Fisika", teacher: "Ika Jauharini, S.Si", icon: "fa-atom" }
+        ],
+        "SENIN": [
+            { time: "07:00-07:40", subject: "Aqidah", teacher: "Nur Hidayati, S.Pd, M.Pd", icon: "fa-star-and-crescent" },
+            { time: "07:40-08:20", subject: "Aqidah", teacher: "Nur Hidayati, S.Pd, M.Pd", icon: "fa-star-and-crescent" },
+            { time: "08:20-09:00", subject: "PPKN", teacher: "Belum Ditemukan", icon: "fa-scale-balanced" },
+            { time: "09:00-09:40", subject: "PPKN", teacher: "Belum Ditemukan", icon: "fa-scale-balanced" },
+            { time: "09:40-10:00", subject: "ISTIRAHAT", teacher: "-", icon: "fa-mug-hot", isBreak: true },
+            { time: "10:00-10:40", subject: "Tahfidz", teacher: "Roisul Umam Firnanda Alfahmi, S.Pd", icon: "fa-quran" },
+            { time: "10:40-11:20", subject: "Tahfidz", teacher: "Roisul Umam Firnanda Alfahmi, S.Pd", icon: "fa-quran" },
+            { time: "11:20-12:00", subject: "MTK Lanjutan", teacher: "Purwanto, S.Pd, M.Pd", icon: "fa-square-root-variable" },
+            { time: "12:00-12:40", subject: "MTK Lanjutan", teacher: "Purwanto, S.Pd, M.Pd", icon: "fa-square-root-variable" }
+        ],
+        "SELASA": [
+            { time: "07:00-07:40", subject: "Bahasa Arab", teacher: "Nur Fazlinawati, S.Ag", icon: "fa-language" },
+            { time: "07:40-08:20", subject: "Bahasa Arab", teacher: "Nur Fazlinawati, S.Ag", icon: "fa-language" },
+            { time: "08:20-09:00", subject: "Sejarah Indonesia", teacher: "Titik Andriyani, S.Sos", icon: "fa-landmark" },
+            { time: "09:00-09:40", subject: "Sejarah Indonesia", teacher: "Titik Andriyani, S.Sos", icon: "fa-landmark" },
+            { time: "09:40-10:00", subject: "ISTIRAHAT", teacher: "-", icon: "fa-mug-hot", isBreak: true },
+            { time: "10:00-10:40", subject: "Informatika", teacher: "Aqil Aziz, S.Pd.I", icon: "fa-laptop-code" },
+            { time: "10:40-11:20", subject: "Informatika", teacher: "Aqil Aziz, S.Pd.I", icon: "fa-laptop-code" },
+            { time: "11:20-12:00", subject: "SKI", teacher: "Yuliana, S.Ag", icon: "fa-scroll" },
+            { time: "12:00-12:40", subject: "SKI", teacher: "Yuliana, S.Ag", icon: "fa-scroll" }
+        ],
+        "RABU": [
+            { time: "07:00-07:40", subject: "Upacara", teacher: "Semua Guru", icon: "fa-flag" },
+            { time: "07:40-08:20", subject: "Shorof", teacher: "Nailul Khoir, S.Pd", icon: "fa-book" },
+            { time: "08:20-09:00", subject: "KMD", teacher: "Nur Hidayati, S.Pd, M.Pd", icon: "fa-users" },
+            { time: "09:00-09:40", subject: "PJOK", teacher: "Muhammad Azham Dzulkifli, S.Pd", icon: "fa-basketball" },
+            { time: "09:40-10:00", subject: "ISTIRAHAT", teacher: "-", icon: "fa-mug-hot", isBreak: true },
+            { time: "10:00-10:40", subject: "PJOK", teacher: "Muhammad Azham Dzulkifli, S.Pd", icon: "fa-basketball" },
+            { time: "10:40-11:20", subject: "Ilmu Faraidh", teacher: "Hayatun Nufus", icon: "fa-percentage" },
+            { time: "11:20-12:00", subject: "Fisika", teacher: "Ika Jauharini, S.Si", icon: "fa-atom" },
+            { time: "12:00-12:40", subject: "BK", teacher: "Emma Juwita Sari, S.Sos.I", icon: "fa-user-group" }
+        ],
+        "KAMIS": [
+            { time: "07:00-07:40", subject: "Fiqih", teacher: "Nur Kholis, S.Th.I, M.Ag", icon: "fa-gavel" },
+            { time: "07:40-08:20", subject: "Fiqih", teacher: "Nur Kholis, S.Th.I, M.Ag", icon: "fa-gavel" },
+            { time: "08:20-09:00", subject: "Qur'an Hadits", teacher: "Zakhiru Rahma Zaha, S.Hum, M.Pd.I", icon: "fa-book-quran" },
+            { time: "09:00-09:40", subject: "Qur'an Hadits", teacher: "Zakhiru Rahma Zaha, S.Hum, M.Pd.I", icon: "fa-book-quran" },
+            { time: "09:40-10:00", subject: "ISTIRAHAT", teacher: "-", icon: "fa-mug-hot", isBreak: true },
+            { time: "10:00-10:40", subject: "Tahfidz", teacher: "Roisul Umam Firnanda Alfahmi, S.Pd", icon: "fa-quran" },
+            { time: "10:40-11:20", subject: "Tahfidz", teacher: "Roisul Umam Firnanda Alfahmi, S.Pd", icon: "fa-quran" },
+            { time: "11:20-12:00", subject: "Biologi", teacher: "Ir. Siti Muzayanah, M.Pd", icon: "fa-dna" },
+            { time: "12:00-12:40", subject: "Biologi", teacher: "Ir. Siti Muzayanah, M.Pd", icon: "fa-dna" }
+        ],
+        "JUMAT": [] // Libur
+    };
+
+    const daysOrder = ["SABTU", "AHAD", "SENIN", "SELASA", "RABU", "KAMIS", "JUMAT"];
+    const dayMapping = { 6: "SABTU", 0: "AHAD", 1: "SENIN", 2: "SELASA", 3: "RABU", 4: "KAMIS", 5: "JUMAT" };
+    
+    // State
+    let currentDayIndex = 0; // 0 = Sabtu, dst untuk navigasi manual
+    let isManualNav = false;
+
+    // DOM Elements
+    const clockEl = document.getElementById('clock');
+    const dateEl = document.getElementById('fullDate');
+    const countdownEl = document.getElementById('countdown');
+    const nextSubjectInfoEl = document.getElementById('nextSubjectInfo');
+    const dayNavEl = document.getElementById('dayNav');
+    const scheduleContainerEl = document.getElementById('scheduleContainer');
+    const themeBtn = document.getElementById('toggleThemeBtn');
+    const showAllBtn = document.getElementById('showAllBtn');
+    const modal = document.getElementById('fullScheduleModal');
+    const closeModal = document.getElementById('closeModal');
+    const fullScheduleList = document.getElementById('fullScheduleList');
+
+    // --- FUNGSI UTAMA ---
+
+    function init() {
+        renderDayNav();
+        updateClock();
+        setInterval(updateClock, 1000); // Update jam setiap detik
+        
+        // Set initial view based on today
+        const todayName = dayMapping[new Date().getDay()];
+        const todayIdx = daysOrder.indexOf(todayName);
+        if (todayIdx !== -1) {
+            currentDayIndex = todayIdx;
+            renderSchedule(todayName);
+            updateActiveNavButton(todayName);
+        } else {
+            renderSchedule("JUMAT"); // Default fallback
+        }
+
+        // Check for saved theme
+        if (localStorage.getItem('theme') === 'dark') {
+            document.body.classList.add('dark-mode');
+            themeBtn.innerHTML = '<i class="fas fa-sun"></i>';
+        }
+    }
+
+    // --- WAKTU & LOGIKA ---
+
+    function updateClock() {
+        const now = new Date();
+        
+        // Update Digital Clock
+        clockEl.innerText = now.toLocaleTimeString('id-ID', { hour12: false });
+        
+        // Update Date
+        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        dateEl.innerText = now.toLocaleDateString('id-ID', options);
+
+        // Cek hari saat ini (untuk logika otomatis)
+        const todayName = dayMapping[now.getDay()];
+        
+        // Jika user tidak sedang melakukan navigasi manual, update tampilan ke hari ini
+        if (!isManualNav) {
+            // Jika hari berubah saat website dibuka
+            if (daysOrder[currentDayIndex] !== todayName) {
+                currentDayIndex = daysOrder.indexOf(todayName);
+                renderSchedule(todayName);
+                updateActiveNavButton(todayName);
+            }
+        }
+
+        // Highlight & Countdown Logic (Hanya jika sedang melihat hari ini)
+        if (daysOrder[currentDayIndex] === todayName) {
+            processRealTimeLogic(now);
+        } else {
+            // Jika melihat jadwal hari lain, reset highlight
+            document.querySelectorAll('.subject-card').forEach(c => c.classList.remove('active'));
+            countdownEl.innerText = "--:--:--";
+            nextSubjectInfoEl.innerText = "Mode Lihat Jadwal Lain";
+        }
+    }
+
+    function processRealTimeLogic(now) {
+        const schedule = scheduleData[daysOrder[currentDayIndex]];
+        if (!schedule || schedule.length === 0) {
+            nextSubjectInfoEl.innerText = "Libur / Tidak ada jadwal";
+            return;
+        }
+
+        let currentFound = false;
+        let nextFound = false;
+
+        // Convert current time to minutes for easy comparison (e.g., 07:30 = 450)
+        const currentMinutes = now.getHours() * 60 + now.getMinutes();
+        const currentSeconds = now.getSeconds();
+
+        // Clear all active classes first
+        document.querySelectorAll('.subject-card').forEach(el => el.classList.remove('active'));
+
+        for (let i = 0; i < schedule.length; i++) {
+            const item = schedule[i];
+            const [startH, startM] = item.time.split('-')[0].split(':').map(Number);
+            const [endH, endM] = item.time.split('-')[1].split(':').map(Number);
+
+            const startTotal = startH * 60 + startM;
+            const endTotal = endH * 60 + endM;
+
+            if (currentMinutes >= startTotal && currentMinutes < endTotal) {
+                // SEDANG BERLANGSUNG
+                currentFound = true;
+                const card = document.getElementById(`card-${i}`);
+                if (card) {
+                    card.classList.add('active');
+                    // Auto scroll to active if needed (optional, can be annoying)
+                    // card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+                
+                // Hitung sisa waktu pelajaran ini
+                const diffSeconds = (endTotal * 60) - (currentMinutes * 60 + currentSeconds);
+                countdownEl.innerText = formatTime(diffSeconds);
+                nextSubjectInfoEl.innerText = `Sisa ${item.subject}`;
+
+            } else if (currentMinutes < startTotal) {
+                // BELUM DIMULAI (Pelajaran Berikutnya)
+                if (!currentFound && !nextFound) {
+                    nextFound = true;
+                    const diffSeconds = (startTotal * 60) - (currentMinutes * 60 + currentSeconds);
+                    countdownEl.innerText = formatTime(diffSeconds);
+                    nextSubjectInfoEl.innerText = `Menuju ${item.subject}`;
+                }
+            }
+        }
+
+        // Jika sudah lewat semua jadwal
+        if (!currentFound && !nextFound) {
+            countdownEl.innerText = "Selesai";
+            nextSubjectInfoEl.innerText = "Jadwal Hari Ini Habis";
+        }
+    }
+
+    function formatTime(totalSeconds) {
+        const h = Math.floor(totalSeconds / 3600);
+        const m = Math.floor((totalSeconds % 3600) / 60);
+        const s = totalSeconds % 60;
+        
+        if (h > 0) {
+            return `${h}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+        }
+        return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+    }
+
+    // --- RENDER UI ---
+
+    function renderDayNav() {
+        dayNavEl.innerHTML = '';
+        daysOrder.forEach(day => {
+            const btn = document.createElement('button');
+            btn.className = 'day-btn';
+            btn.innerText = day;
+            btn.onclick = () => {
+                isManualNav = true;
+                currentDayIndex = daysOrder.indexOf(day);
+                renderSchedule(day);
+                updateActiveNavButton(day);
+                // Update logic real-time immediately
+                updateClock();
+            };
+            dayNavEl.appendChild(btn);
+        });
+    }
+
+    function updateActiveNavButton(activeDay) {
+        const buttons = dayNavEl.querySelectorAll('.day-btn');
+        buttons.forEach(btn => {
+            if (btn.innerText === activeDay) btn.classList.add('active');
+            else btn.classList.remove('active');
+        });
+    }
+
+    function renderSchedule(day) {
+        scheduleContainerEl.innerHTML = '';
+        const data = scheduleData[day];
+
+        if (!data || data.length === 0) {
+            scheduleContainerEl.innerHTML = `
+                <div style="text-align:center; padding: 40px; color: #fff;">
+                    <i class="fas fa-bed" style="font-size: 3rem; margin-bottom:10px;"></i>
+                    <h3>Libur / Tidak Ada Jadwal</h3>
+                    <p> Nikmati harimu! </p>
+                </div>
+            `;
+            return;
+        }
+
+        data.forEach((item, index) => {
+            const [start, end] = item.time.split('-');
+            
+            const div = document.createElement('div');
+            div.className = `subject-card animate-in ${item.isBreak ? 'break' : ''}`;
+            div.id = `card-${index}`;
+            div.style.animationDelay = `${index * 0.05}s`; // Staggered animation
+
+            div.innerHTML = `
+                <div class="time-box">
+                    <span class="start-time">${start}</span>
+                    <span class="end-time">${end}</span>
+                </div>
+                <div class="icon-box">
+                    <i class="fas ${item.icon}"></i>
+                </div>
+                <div class="info-box">
+                    <div class="subject-name">${item.subject}</div>
+                    <div class="teacher-name">
+                        <i class="fas fa-chalkboard-user" style="font-size:0.8rem"></i> ${item.teacher}
+                    </div>
+                </div>
+                ${item.isBreak ? '<div class="status-badge status-break">Istirahat</div>' : ''}
+            `;
+            scheduleContainerEl.appendChild(div);
+        });
+    }
+
+    function renderFullSchedule() {
+        fullScheduleList.innerHTML = '';
+        daysOrder.forEach(day => {
+            const data = scheduleData[day];
+            if (!data || data.length === 0) return;
+
+            const dayHeader = document.createElement('h3');
+            dayHeader.style.marginTop = '20px';
+            dayHeader.style.color = 'var(--primary)';
+            dayHeader.style.borderBottom = '2px solid #eee';
+            dayHeader.style.paddingBottom = '5px';
+            dayHeader.innerText = day;
+            fullScheduleList.appendChild(dayHeader);
+
+            const list = document.createElement('ul');
+            list.style.listStyle = 'none';
+            list.style.paddingLeft = '10px';
+
+            data.forEach(item => {
+                const li = document.createElement('li');
+                li.style.marginBottom = '8px';
+                li.style.fontSize = '0.9rem';
+                li.innerHTML = `<b>${item.time}</b> - ${item.subject} <span style="color:#666">(${item.teacher})</span>`;
+                list.appendChild(li);
+            });
+            fullScheduleList.appendChild(list);
+        });
+    }
+
+    // --- EVENT LISTENERS ---
+
+    themeBtn.addEventListener('click', () => {
+        document.body.classList.toggle('dark-mode');
+        const isDark = document.body.classList.contains('dark-mode');
+        themeBtn.innerHTML = isDark ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+        localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    });
+
+    showAllBtn.addEventListener('click', () => {
+        renderFullSchedule();
+        modal.style.display = 'flex';
+    });
+
+    closeModal.addEventListener('click', () => {
+        modal.style.display = 'none';
+    });
+
+    window.onclick = function(event) {
+        if (event.target == modal) {
+            modal.style.display = "none";
+        }
+    }
+
+    // Jalankan aplikasi
+    init();
+
+</script>
+
+</body>
+</html>
